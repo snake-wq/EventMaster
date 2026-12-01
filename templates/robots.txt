@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /auth/
+Disallow: /my/
+Disallow: /event/new
+Disallow: /participant/
+Disallow: /api/
+
+Sitemap: {{ sitemap_url }}

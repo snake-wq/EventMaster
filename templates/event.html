@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} — EventMaster{% endblock %}
+
+{% block content %}
+{% set cat = CATEGORIES.get(event.category, CATEGORIES['other']) %}
+<div class="mb-6">
+    <a href="{{ url_for('index') }}" class="text-sm text-slate-500 hover:text-brand-600 inline-flex items-center gap-1">← Назад к событиям</a>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Main info -->
+    <div class="lg:col-span-2 space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="h-2 bg-gradient-to-r
+                {% if cat.color == 'blue' %}from-blue-400 to-blue-600
+                {% elif cat.color == 'purple' %}from-purple-400 to-purple-600
+                {% elif cat.color == 'pink' %}from-pink-400 to-pink-600
+                {% elif cat.color == 'green' %}from-emerald-400 to-emerald-600
+                {% elif cat.color == 'orange' %}from-orange-400 to-orange-600
+                {% else %}from-slate-400 to-slate-600{% endif %}"></div>
+            <div class="p-6">
+                <div class="flex items-center gap-2 mb-3 flex-wrap">
+                    <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-100 text-xs font-semibold text-slate-700">
+                        {{ cat.icon }} {{ cat.label }}
+                    </span>
+                    {% if event.status == 'upcoming' %}
+                    <span class="px-3 py-1 rounded-full bg-brand-50 text-xs font-semibold text-brand-700">Предстоит</span>
+                    {% elif event.status == 'ongoing' %}
+                    <span class="px-3 py-1 rounded-full bg-emerald-100 text-xs font-semibold text-emerald-700 flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Идёт сейчас
+                    </span>
+                    {% else %}
+                    <span class="px-3 py-1 rounded-full bg-slate-100 text-xs font-semibold text-slate-500">Завершено</span>
+                    {% endif %}
+                </div>
+                <h1 class="text-3xl font-extrabold text-slate-900">{{ event.title }}</h1>
+                <p class="mt-4 text-slate-600 whitespace-pre-line">{{ event.description or 'Описание отсутствует.' }}</p>
+
+                <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="flex items-start gap-3 p-3 rounded-lg bg-slate-50">
+                        <svg class="w-5 h-5 text-brand-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        <div>
+                            <div class="text-xs font-medium text-slate-500">Начало</div>
+                            <div class="text-sm font-semibold text-slate-800">{{ event.start_date.strftime('%d.%m.%Y, %H:%M') }}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3 p-3 rounded-lg bg-slate-50">
+                        <svg class="w-5 h-5 text-brand-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <div>
+                            <div class="text-xs font-medium text-slate-500">Окончание</div>
+                            <div class="text-sm font-semibold text-slate-800">{{ event.end_date.strftime('%d.%m.%Y, %H:%M') }}</div>
+                        </div>
+                    </div>
+                    {% if event.location %}
+                    <div class="flex items-start gap-3 p-3 rounded-lg bg-slate-50 sm:col-span-2">
+                        <svg class="w-5 h-5 text-brand-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <div>
+                            <div class="text-xs font-medium text-slate-500">Место</div>
+                            <div class="text-sm font-semibold text-slate-800">{{ event.location }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Participants -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold text-slate-900">Участники ({{ event.participant_count }}{% if event.max_participants > 0 %} / {{ event.max_participants }}{% endif %})</h2>
+            </div>
+            {% if event.participants %}
+            <ul class="divide-y divide-slate-100">
+                {% for p in event.participants %}
+                <li class="py-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center font-bold text-sm flex-shrink-0">
+                            {{ p.name[0]|upper }}
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-sm font-semibold text-slate-800 truncate">{{ p.name }}</div>
+                            <div class="text-xs text-slate-500 truncate">{{ p.email }}</div>
+                        </div>
+                    </div>
+                    <form method="post" action="{{ url_for('delete_participant', participant_id=p.id) }}">
+                        <button type="submit" class="text-xs text-red-600 hover:text-red-800 font-medium px-2 py-1 rounded hover:bg-red-50 transition">Удалить</button>
+                    </form>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-sm text-slate-500">Пока никто не зарегистрировался.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="space-y-6">
+        <!-- Registration -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+            <h2 class="text-lg font-bold text-slate-900 mb-1">Регистрация</h2>
+            {% if event.status == 'past' %}
+                <p class="text-sm text-slate-500">Мероприятие уже прошло.</p>
+            {% elif event.is_full %}
+                <p class="text-sm text-red-600 font-medium">Мест больше нет 😢</p>
+            {% else %}
+                <p class="text-sm text-slate-500 mb-4">Заполните форму, чтобы присоединиться.</p>
+                <form method="post" action="{{ url_for('register_participant', event_id=event.id) }}" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Имя</label>
+                        <input type="text" name="name" required placeholder="Иван Иванов"
+                            class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+                        <input type="email" name="email" required placeholder="you@example.com"
+                            class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+                    </div>
+                    <button type="submit" class="w-full px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-lg shadow-sm transition">
+                        Зарегистрироваться
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+
+        <!-- Danger zone -->
+        <div class="bg-white rounded-2xl border border-red-200 shadow-sm p-6">
+            <h2 class="text-sm font-bold text-red-700 mb-2">Опасная зона</h2>
+            <p class="text-xs text-slate-500 mb-3">Удаление мероприятия необратимо.</p>
+            <form method="post" action="{{ url_for('delete_event', event_id=event.id) }}"
+                  onsubmit="return confirm('Удалить мероприятие «{{ event.title }}»?');">
+                <button type="submit" class="w-full px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-lg transition">
+                    Удалить мероприятие
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

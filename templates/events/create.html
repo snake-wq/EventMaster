@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Создать мероприятие — EventMaster{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <h1 class="text-3xl font-extrabold mb-6">Новое мероприятие</h1>
+    <form method="post" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div>
+            <label for="title" class="block text-sm font-semibold text-slate-700 mb-1.5">Название <span class="text-red-500">*</span></label>
+            <input id="title" type="text" name="title" required maxlength="200" value="{{ form.get('title', '') }}"
+                class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+        </div>
+        <div>
+            <label for="description" class="block text-sm font-semibold text-slate-700 mb-1.5">Описание</label>
+            <textarea id="description" name="description" rows="4" maxlength="5000"
+                class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm resize-none">{{ form.get('description', '') }}</textarea>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label for="location" class="block text-sm font-semibold text-slate-700 mb-1.5">Место</label>
+                <input id="location" type="text" name="location" maxlength="300" value="{{ form.get('location', '') }}"
+                    class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+            </div>
+            <div>
+                <label for="category" class="block text-sm font-semibold text-slate-700 mb-1.5">Категория</label>
+                <select id="category" name="category" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm bg-white">
+                    {% for key, cat in CATEGORIES.items() %}
+                    <option value="{{ key }}" {% if form.get('category') == key %}selected{% endif %}>{{ cat.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <p class="text-sm text-indigo-600">Все даты и время мероприятий указываются и отображаются по московскому времени (МСК, UTC+3).</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label for="start_date" class="block text-sm font-semibold text-slate-700 mb-1.5">Начало (МСК) <span class="text-red-500">*</span></label>
+                <input id="start_date" type="datetime-local" name="start_date" required value="{{ form.get('start_date', '') }}"
+                    class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+            </div>
+            <div>
+                <label for="end_date" class="block text-sm font-semibold text-slate-700 mb-1.5">Окончание (МСК) <span class="text-red-500">*</span></label>
+                <input id="end_date" type="datetime-local" name="end_date" required value="{{ form.get('end_date', '') }}"
+                    class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+            </div>
+        </div>
+        <div>
+            <label for="max_participants" class="block text-sm font-semibold text-slate-700 mb-1.5">Максимум участников</label>
+            <input id="max_participants" type="number" name="max_participants" min="0" max="100000" value="{{ form.get('max_participants', '0') }}"
+                class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+            <p class="text-xs text-slate-400 mt-1">0 — без ограничений</p>
+        </div>
+        <div class="flex gap-3 pt-2">
+            <button type="submit" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg">Создать</button>
+            <a href="{{ url_for('main.index') }}" class="px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

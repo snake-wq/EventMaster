@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Мои мероприятия — EventMaster{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-extrabold mb-6">Мои мероприятия</h1>
+{% if events %}
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    {% for event in events %}
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <a href="{{ url_for('events.detail', slug=event.slug) }}" class="block">
+            <h2 class="text-lg font-bold line-clamp-2">{{ event.title }}</h2>
+            <p class="mt-1 text-sm text-slate-500">{{ event.start_date|localtime }} МСК</p>
+            <p class="mt-2 text-sm">Участников: <strong>{{ event.participant_count }}</strong>{% if event.max_participants > 0 %} / {{ event.max_participants }}{% endif %}</p>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-16 text-center">
+    <h2 class="text-xl font-bold">Пока нет мероприятий</h2>
+    <a href="{{ url_for('events.create') }}" class="mt-4 inline-block px-6 py-2.5 bg-indigo-600 text-white font-semibold rounded-lg">Создать</a>
+</div>
+{% endif %}
+{% endblock %}

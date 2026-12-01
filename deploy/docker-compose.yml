@@ -1,0 +1,41 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+
+    container_name: eventmaster_app
+
+    environment:
+      FIREBASE_CREDENTIALS_PATH: /run/secrets/firebase_key
+      PORT: 5000
+
+    secrets:
+      - firebase_key
+
+    expose:
+      - "5000"
+
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.30-alpine
+
+    container_name: eventmaster_nginx
+
+    ports:
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:443:443"
+
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+
+    depends_on:
+      - app
+
+    restart: unless-stopped
+
+secrets:
+  firebase_key:
+    file: ../firebase-service-account.json

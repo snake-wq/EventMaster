@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Мои регистрации — EventMaster{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+    <header class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+        <h1 class="text-2xl font-extrabold">Мой профиль</h1>
+        <p class="mt-2 text-slate-600">{{ current_user.name }} · {{ current_user.email }}</p>
+    </header>
+    <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+        <h2 class="text-xl font-bold mb-4">Мероприятия, в которых я участвую</h2>
+        {% if events %}
+            <div class="space-y-4">
+            {% for event in events %}
+                <article class="border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div class="min-w-0">
+                        <h3 class="font-bold text-lg"><a class="hover:text-indigo-600" href="{{ url_for('events.detail',slug=event.slug) }}">{{ event.title }}</a></h3>
+                        <p class="text-sm text-slate-500 mt-1">{{ event.start_date|localtime }} МСК · {{ event.location or 'Место не указано' }}</p>
+                        <p class="text-xs mt-2 {% if event.status == 'past' %}text-slate-500{% elif event.status == 'ongoing' %}text-emerald-700{% else %}text-indigo-700{% endif %}">{% if event.status == 'past' %}Завершено{% elif event.status == 'ongoing' %}Сейчас проходит{% else %}Предстоит{% endif %}</p>
+                    </div>
+                    {% if event.status != 'past' %}
+                    <form method="post" action="{{ url_for('events.withdraw',slug=event.slug) }}" onsubmit="return confirm('Отказаться от участия в мероприятии?');" class="shrink-0">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="px-4 py-2 text-sm font-semibold text-red-700 border border-red-200 rounded-lg hover:bg-red-50">Отказаться</button>
+                    </form>
+                    {% endif %}
+                </article>
+            {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-10">
+                <p class="text-slate-500">Вы пока ни на одно мероприятие не зарегистрированы.</p>
+                <a href="{{ url_for('events.list_route') }}" class="inline-block mt-4 px-5 py-2.5 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700">Найти мероприятие</a>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

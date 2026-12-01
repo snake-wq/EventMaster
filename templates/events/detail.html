@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} — EventMaster{% endblock %}
+{% block description %}{{ (event.description or event.title)[:160] }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ event.title }}{% endblock %}
+{% block og_description %}{{ (event.description or event.title)[:160] }}{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Event",
+  "name": {{ event.title|tojson }},
+  "description": {{ (event.description or event.title)|tojson }},
+  "startDate": {{ event.start_date.isoformat()|tojson }},
+  "endDate": {{ event.end_date.isoformat()|tojson }},
+  "eventStatus": "https://schema.org/EventScheduled",
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "url": "{{ base_url }}{{ url_for('events.detail', slug=event.slug) }}",
+  {% if event.location %}"location": {
+    "@type": "Place",
+    "name": {{ event.location|tojson }},
+    "address": {{ event.location|tojson }}
+  },{% endif %}
+  "organizer": {
+    "@type": "Organization",
+    "name": "EventMaster",
+    "url": "{{ base_url }}"
+  }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+{% set cat = CATEGORIES.get(event.category, CATEGORIES['other']) %}
+<article class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 space-y-6">
+        <header class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+            <div class="flex items-center gap-2 mb-3 flex-wrap">
+                <span class="px-3 py-1 rounded-full bg-slate-100 text-xs font-semibold text-slate-700">{{ cat.label }}</span>
+                {% if event.status == 'upcoming' %}<span class="px-3 py-1 rounded-full bg-indigo-50 text-xs font-semibold text-indigo-700">Предстоит</span>
+                {% elif event.status == 'ongoing' %}<span class="px-3 py-1 rounded-full bg-emerald-100 text-xs font-semibold text-emerald-700">Идёт сейчас</span>
+                {% else %}<span class="px-3 py-1 rounded-full bg-slate-100 text-xs font-semibold text-slate-500">Завершено</span>{% endif %}
+            </div>
+            <h1 class="text-3xl font-extrabold">{{ event.title }}</h1>
+            <p class="mt-4 text-slate-600 whitespace-pre-line">{{ event.description or 'Описание отсутствует.' }}</p>
+
+            <dl class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="p-3 rounded-lg bg-slate-50">
+                    <dt class="text-xs font-medium text-slate-500">Начало</dt>
+                    <dd><time datetime="{{ event.start_date.isoformat() }}" class="text-sm font-semibold">{{ event.start_date|localtime }} МСК</time></dd>
+                </div>
+                <div class="p-3 rounded-lg bg-slate-50">
+                    <dt class="text-xs font-medium text-slate-500">Окончание</dt>
+                    <dd><time datetime="{{ event.end_date.isoformat() }}" class="text-sm font-semibold">{{ event.end_date|localtime }} МСК</time></dd>
+                </div>
+                {% if event.location %}
+                <div class="p-3 rounded-lg bg-slate-50 sm:col-span-2">
+                    <dt class="text-xs font-medium text-slate-500">Место</dt>
+                    <dd class="text-sm font-semibold">{{ event.location }}</dd>
+                </div>
+                {% endif %}
+            </dl>
+        </header>
+
+        {% if is_owner and event.participants.count() > 0 %}
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+            <h2 class="text-xl font-bold mb-4">Участники ({{ event.participant_count }})</h2>
+            <ul class="divide-y divide-slate-100">
+                {% for p in event.participants %}
+                <li class="py-3 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="text-sm font-semibold truncate">{{ p.name }}</div>
+                        <div class="text-xs text-slate-500 truncate">{{ p.email }}</div>
+                    </div>
+                    <form method="post" action="{{ url_for('events.delete_participant_route', pid=p.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="text-xs text-red-600 hover:text-red-800 px-2 py-1 rounded hover:bg-red-50">Удалить</button>
+                    </form>
+                </li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% endif %}
+    </div>
+
+    <aside class="space-y-6">
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+            <h2 class="text-lg font-bold mb-1">Регистрация</h2>
+            {% if event.status == 'past' %}
+                <p class="text-sm text-slate-500">Мероприятие уже прошло.</p>
+            {% elif event.is_full %}
+                <p class="text-sm text-red-600 font-medium">Мест больше нет</p>
+            {% elif current_user.is_authenticated %}
+                {% if is_registered %}
+                    <p class="text-sm text-emerald-700 font-medium mb-3">Вы зарегистрированы на это мероприятие.</p>
+                    <a href="{{ url_for('auth.profile') }}" class="block text-sm text-indigo-600 hover:underline mb-3">Мои мероприятия</a>
+                    <form method="post" action="{{ url_for('events.withdraw', slug=event.slug) }}" onsubmit="return confirm('Отказаться от участия?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="w-full px-4 py-2.5 border border-red-200 text-red-700 hover:bg-red-50 font-semibold rounded-lg">Отказаться от участия</button>
+                    </form>
+                {% else %}
+                    <p class="text-sm text-slate-500 mb-4">Вы вошли в аккаунт. Нажмите кнопку, чтобы зарегистрироваться.</p>
+                    <form method="post" action="{{ url_for('events.register', slug=event.slug) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="w-full px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg">Зарегистрироваться</button>
+                    </form>
+                {% endif %}
+            {% else %}
+                <p class="text-sm text-slate-500 mb-4">Для регистрации необходимо войти в аккаунт.</p>
+                <a href="{{ url_for('auth.login', next=url_for('events.detail', slug=event.slug)) }}" class="block text-center w-full px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg">Войти и зарегистрироваться</a>
+                <p class="mt-3 text-xs text-slate-500 text-center">Нет аккаунта? <a href="{{ url_for('auth.register') }}" class="text-indigo-600 hover:underline">Создать аккаунт</a></p>
+            {% endif %}
+        </section>
+
+        {% if is_owner %}
+        <section class="bg-white rounded-2xl border border-red-200 shadow-sm p-6">
+            <h2 class="text-sm font-bold text-red-700 mb-2">Управление</h2>
+            <form method="post" action="{{ url_for('events.delete', slug=event.slug) }}"
+                  onsubmit="return confirm('Удалить мероприятие?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="w-full px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-lg">Удалить мероприятие</button>
+            </form>
+        </section>
+        {% endif %}
+    </aside>
+</article>
+{% endblock %}

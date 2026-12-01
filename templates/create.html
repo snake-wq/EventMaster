@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Создать мероприятие — EventMaster{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="mb-6">
+        <a href="{{ url_for('index') }}" class="text-sm text-slate-500 hover:text-brand-600 inline-flex items-center gap-1">
+            ← Назад к событиям
+        </a>
+        <h1 class="text-3xl font-extrabold text-slate-900 mt-3">Новое мероприятие</h1>
+        <p class="text-slate-500 mt-1">Заполните информацию о вашем событии.</p>
+    </div>
+
+    <form method="post" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+        <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Название <span class="text-red-500">*</span></label>
+            <input type="text" name="title" required placeholder="Например: Конференция разработчиков"
+                class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition text-sm">
+        </div>
+
+        <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Описание</label>
+            <textarea name="description" rows="4" placeholder="Расскажите о мероприятии..."
+                class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none transition text-sm resize-none"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Место проведения</label>
+                <input type="text" name="location" placeholder="Город, адрес или Онлайн"
+                    class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none transition text-sm">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Категория</label>
+                <select name="category" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm bg-white">
+                    {% for key, cat in CATEGORIES.items() %}
+                    <option value="{{ key }}">{{ cat.icon }} {{ cat.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Начало (МСК) <span class="text-red-500">*</span></label>
+                <input type="datetime-local" name="start_date" required
+                    class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Окончание (МСК) <span class="text-red-500">*</span></label>
+                <input type="datetime-local" name="end_date" required
+                    class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+            </div>
+        </div>
+
+        <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Максимум участников</label>
+            <input type="number" name="max_participants" min="0" value="0"
+                class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+            <p class="text-xs text-slate-400 mt-1">0 — без ограничений</p>
+        </div>
+
+        <div class="flex items-center gap-3 pt-2">
+            <button type="submit" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-lg shadow-sm transition">Создать мероприятие</button>
+            <a href="{{ url_for('index') }}" class="px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg transition">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
