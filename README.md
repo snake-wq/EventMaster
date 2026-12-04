@@ -1,38 +1,132 @@
 # EventMaster
 
-EventMaster is a Flask/Jinja web application with Tailwind CSS and Firebase Cloud Firestore.
+Веб-приложение для планирования мероприятий.
 
-## Stack
-- Backend: Python / Flask
-- UI: Jinja templates, HTML, JavaScript and Tailwind CSS
-- Database: Cloud Firestore (Firebase Admin SDK)
+EventMaster позволяет пользователям находить мероприятия, просматривать информацию о них, регистрироваться на события и управлять своими регистрациями.
 
-## Setup (Windows PowerShell)
-1. Create a Firebase project, enable Firestore Database (Native mode), and create a service-account key (Project settings > Service accounts > Generate new private key). Keep the JSON private.
-2. Save the downloaded JSON file in the project root as `firebase-service-account.json` (or configure the path in `.env`). Do not commit this file.
-3. Create and activate a virtual environment:
-   ```powershell
-   py -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   pip install -r requirements.txt
-   Copy-Item .env.example .env
-   ```
-4. Generate a strong secret key and set it in `.env`. Configure `FIREBASE_SERVICE_ACCOUNT` to the service account JSON path.
-5. Run locally: `python app.py` and open http://127.0.0.1:5000.
+## Возможности
 
-Firestore collections used: `users`, `events`, `registrations`. The server uses Firebase Admin SDK; never expose service account credentials or use them in client-side JavaScript.
+- Просмотр списка мероприятий.
+- Поиск и просмотр информации о мероприятиях.
+- Регистрация и авторизация пользователей.
+- Создание мероприятий.
+- Регистрация на мероприятия через аккаунт.
+- Просмотр зарегистрированных мероприятий в профиле.
+- Отмена регистрации.
+- Управление собственными мероприятиями.
 
-## Production notes
-Use HTTPS, a strong secret, a non-memory rate-limit backend, backup/export policy, and restrict service-account permissions. This project still requires a deployment-specific review and end-to-end testing before production use.
+## Технологии
 
-## Production CSS build (Tailwind)
+| Компонент | Технология |
+|---|---|
+| Backend | Python, Flask |
+| Frontend | HTML, Tailwind CSS, JavaScript |
+| База данных | Firebase Firestore |
+| Авторизация | Firebase Authentication |
+| Контейнеризация | Docker |
+| CI/CD | GitHub Actions |
 
-Tailwind is compiled locally instead of loaded from its CDN at runtime. Requires Node.js/npm.
+## Структура проекта
+
+```text
+EventMaster/
+├── app.py
+├── models.py
+├── routes/
+├── templates/
+├── static/
+├── utils/
+├── docs/
+│   └── audit/
+├── .github/
+│   └── workflows/
+├── Dockerfile
+├── .dockerignore
+├── requirements.txt
+├── package.json
+└── README.md
+```
+
+## Запуск локально
+
+### 1. Клонирование
+
+```bash
+git clone https://github.com/YOUR_GITHUB_USERNAME/EventMaster.git
+cd EventMaster
+```
+
+### 2. Создание виртуального окружения
+
+Windows:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+### 3. Установка зависимостей
+
+```powershell
+pip install -r requirements.txt
+```
+
+Если проект использует Node.js для сборки Tailwind CSS:
 
 ```powershell
 npm install
-npm run build:css
+```
+
+### 4. Настройка Firebase
+
+Создай проект в Firebase Console:
+
+https://console.firebase.google.com/
+
+Настрой Firestore Database и Firebase Authentication.
+
+Добавь необходимые конфигурационные данные в соответствии с настройками проекта.
+
+Секретные ключи нельзя загружать в GitHub.
+
+### 5. Запуск приложения
+
+```powershell
 python app.py
 ```
 
-The build generates `static/css/tailwind.min.css`. Rebuild after changing template classes. Do not deploy before generating this file.
+Приложение запускается на локальном адресе, указанном в настройках Flask.
+
+## Запуск через Docker
+
+Для сборки Docker-образа:
+
+```bash
+docker build -t eventmaster .
+```
+
+Полный запуск приложения вместе с Nginx выполняется через отдельный репозиторий:
+
+https://github.com/YOUR_GITHUB_USERNAME/EventMaster-deploy
+
+## CI/CD
+
+В проекте используется GitHub Actions.
+
+При отправке изменений в ветку `main` запускается workflow `Notify deploy repository`.
+
+Он отправляет уведомление в репозиторий EventMaster-deploy, где запускается сборка и публикация Docker-образа.
+
+## Документация
+
+Документация по развёртыванию находится в репозитории:
+
+[EventMaster-deploy](https://github.com/YOUR_GITHUB_USERNAME/EventMaster-deploy)
+
+Результаты SEO-аудита и проверки производительности находятся в `docs/audit/`.
+
+## Автор
+
+Гудков Пётр Андреевич
+
+Учебный проект.
